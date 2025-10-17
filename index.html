@@ -1,0 +1,546 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Para Mi Pulga: Un Amor Que Resiste</title>
+    <link href="https://fonts.googleapis.com/css2?family=Lora:wght@400;700&family=Dancing+Script:wght@700&display=swap" rel="stylesheet">
+    
+    <style>
+        /* Variables del usuario (Corazón de partículas simple) */
+        :root {
+            --background-color: #000000;
+            --heart-particle-color-hue-min: 345;
+            --heart-particle-color-hue-range: 10;
+            --heart-particle-color-lightness: 70%;
+            --text-particle-color-hue-min: 350;
+            --text-particle-color-hue-range: 20;
+            --text-particle-color-lightness: 90%;
+        }
+
+        body {
+            margin: 0;
+            overflow: hidden;
+            background-color: var(--background-color);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            font-family: 'Lora', serif; /* Usamos Lora para la carta */
+            color: #f0f0f0;
+        }
+        
+        canvas {
+            display: block;
+            width: 100%;
+            height: 100%;
+            position: absolute;
+            top: 0;
+            left: 0;
+        }
+
+        #backgroundCanvas {
+            z-index: 1;
+        }
+
+        #heartCanvas {
+            z-index: 2;
+        }
+        
+        /* --- ESTRUCTURA DE ESCENAS y CONTROLES --- */
+        #scene-one {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            transition: opacity 1.5s ease-out;
+            z-index: 5; 
+        }
+
+        /* Contenedor para alinear texto y botón juntos (al lado) */
+        #controls-container {
+            position: absolute;
+            bottom: 10vmin; /* Posicionado debajo del corazón */
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex; /* Habilita el layout flexible */
+            align-items: center;
+            gap: 20px; /* Espacio entre texto y botón */
+            z-index: 10;
+            /* Por defecto, apilados verticalmente para pantallas pequeñas */
+            flex-direction: column; 
+        }
+
+        @media (min-width: 600px) {
+            #controls-container {
+                flex-direction: row; /* Lado a lado en pantallas anchas */
+                bottom: 15vmin;
+            }
+        }
+
+
+        #promise-text {
+            /* Fijo y visible desde el inicio */
+            position: static; 
+            font-size: 1.5rem;
+            color: #ffcccc;
+            opacity: 1; 
+            transition: none; 
+            text-align: center;
+            text-shadow: 0 0 10px rgba(255, 0, 0, 0.5);
+            pointer-events: auto; 
+        }
+
+        #advance-button {
+            /* Fijo y visible desde el inicio */
+            position: static;
+            padding: 15px 40px;
+            font-size: 1.3rem;
+            background-color: #ff3333;
+            color: #000000;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            opacity: 1; 
+            transition: transform 0.3s;
+            z-index: 10;
+        }
+
+        #advance-button:hover {
+            transform: scale(1.05);
+            background-color: #ff6666;
+        }
+
+        /* --- ESTILOS DE LA CARTA (ESCENA 2) --- */
+        #scene-two {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 1.5s ease-in-out;
+            z-index: 100;
+        }
+
+        .letter-container {
+            max-width: 650px;
+            padding: 40px;
+            background-color: rgba(255, 255, 255, 0.05);
+            border-radius: 15px;
+            box-shadow: 0 0 40px rgba(255, 51, 51, 0.3);
+            text-align: left;
+            max-height: 90vh;
+            overflow-y: auto;
+            color: #f0f0f0;
+        }
+
+        .letter-container h2 {
+            font-family: 'Dancing Script', cursive;
+            font-size: 2.5rem;
+            color: #ffcccc;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        .letter-container p {
+            font-size: 1.1rem;
+            line-height: 1.8;
+            margin-bottom: 20px;
+            text-align: justify;
+        }
+
+        .letter-container .signature {
+            font-family: 'Dancing Script', cursive;
+            font-size: 1.3rem;
+            color: #ff9999;
+            margin-top: 30px;
+            text-align: right;
+        }
+    </style>
+</head>
+<body>
+    <audio id="audio" loop>
+        <source src="cancion_especial.mp3" type="audio/mpeg">
+        </audio>
+
+    <canvas id="backgroundCanvas"></canvas>
+    <canvas id="heartCanvas"></canvas>
+    
+    <div id="scene-one">
+        <div id="controls-container">
+            <div id="promise-text">Esto nunca pasará con nuestro amor.</div>
+            <button id="advance-button">Avanzar a la Carta</button>
+        </div>
+    </div>
+
+    <div id="scene-two">
+        <div class="letter-container">
+            <h2>Carta para ti, mi pulga 💫</h2>
+            
+            <p>
+                Pulga,
+                <br>
+                Quiero que sepas algo, incluso cuando el mundo se ponga pesado, cuando sientas que todo te abruma o cuando las palabras ya no salgan: **yo no me voy a ir.**
+            </p>
+            <p>
+                No importa si estás triste, si te cuesta hablar o si necesitas desconectarte un rato del mundo; voy a seguir aquí, contigo, sin soltar tu mano, incluso cuando no la quieras sostener.
+            </p>
+            <p>
+                Te amo en lo fácil, pero también en lo difícil.
+                <br>
+                En los días en los que reímos por tonterías y en los que solo guardamos silencio.
+                <br>
+                Te amo cuando estás llena de energía y también cuando te sientes apagada, porque mi amor no cambia con tus días.
+            </p>
+            <p>
+                Quiero pedirte perdón también, mi vida, por los momentos en los que me pongo un poco pesado queriendo saber al instante lo que pasa o intentando hablar de lo sucedido.
+            </p>
+            <p>
+                No es que no confíe en ti, sino que a veces mi amor y mi preocupación me hacen querer estar más cerca y entenderte de inmediato.
+                <br>
+                Espero que me perdones por eso y sepas que nunca es con intención de incomodarte.
+            </p>
+            <p>
+                Eres lo mejor de mis días, mi pulga. Todo el tiempo quiero hablar contigo, estar contigo, y siempre estoy esperando el momento de poder escucharte en llamada y compartir nuestro tiempo juntos.
+            </p>
+            <p>
+                Y quiero que te quede claro algo más, mi vida: **te voy a amar por siempre.**
+                <br>
+                Por más difícil que se pongan las cosas, por más que el tiempo cambie o los caminos se compliquen, mi corazón siempre va a volver a ti.
+                <br>
+                Porque **tú eres mi casa, mi calma, mi lugar seguro.**
+            </p>
+            <p>
+                Puede que a veces no sepa cómo hacerlo todo bien, o que no encuentre las palabras correctas, pero lo que siento por ti es real, profundo y constante.
+            </p>
+            <p>
+                Y si alguna vez el mundo te pesa tanto que no puedas con todo, quiero que recuerdes que yo sí puedo cargarte un rato, que te cuidaré, que me quedaré.
+            </p>
+            <p>
+                No te prometo que siempre será perfecto, pero sí te prometo que siempre será sincero.
+                <br>
+                Que no voy a rendirme contigo, ni dejarte sola, ni soltar todo lo que hemos construido.
+            </p>
+            <p>
+                Te amo en lo bueno, en lo malo y en todo lo que venga.
+                <br>
+                Y mientras la vida me deje, vas a tener en mí a alguien que se queda, que resiste y que te elige todos los días.
+            </p>
+
+            <p class="signature">
+                Por siempre tuyo,
+                <br>
+                Tu cascanueces, el que no se va ni aunque truene el cielo. ❤️
+            </p>
+        </div>
+    </div>
+
+
+    <script>
+        // --- Referencias de Escena y Audio ---
+        const audio = document.getElementById('audio');
+        const sceneOne = document.getElementById('scene-one');
+        const sceneTwo = document.getElementById('scene-two');
+        const advanceButton = document.getElementById('advance-button');
+        let musicStarted = false; // Control de la activación
+
+        // Configuración de parámetros
+        const config = {
+            heart: {
+                particleCount: 800,
+                scaleFactor: 0.35,
+                scaleFactorDesktop: 0.25,
+                particleSizeMin: 1.5,
+                particleSizeRange: 2.5,
+                trembleAmplitude: 3,
+                orbitRadius: 3,
+                orbitSpeedMin: 0.03,
+                orbitSpeedRange: 0.05,
+                densityMin: 1,
+                densityRange: 20
+            },
+            text: {
+                particleCount: 150,
+                fontSizeMobile: 0.11,
+                fontSizeDesktop: 0.08,
+                particleSizeMin: 0.8,
+                particleSizeRange: 1.2,
+                trembleAmplitude: 2,
+                orbitRadius: 2,
+                orbitSpeedMin: 0.03,
+                orbitSpeedRange: 0.05,
+                pixelStepMobile: 1.2,
+                pixelStepDesktop: 1.8,
+                densityMin: 1,
+                densityRange: 20
+            },
+            mouse: {
+                radius: 200
+            },
+            background: {
+                waveSpeed: 0.001,
+                waveAmplitude: 0.4,
+                secondaryWaveSpeed: 0.0008,
+                secondaryWaveAmplitude: 0.3,
+                redIntensity: 0.3
+            }
+        };
+
+        const backgroundCanvas = document.getElementById('backgroundCanvas');
+        const heartCanvas = document.getElementById('heartCanvas');
+        const bgCtx = backgroundCanvas.getContext('2d');
+        const ctx = heartCanvas.getContext('2d');
+        
+        // Configuración
+        const particles = [];
+        const isMobile = window.innerWidth <= 768;
+        let scaleFactor = Math.min(heartCanvas.width, heartCanvas.height) / 1080;
+        const mouse = {
+            x: null,
+            y: null,
+            radius: config.mouse.radius * scaleFactor
+        };
+
+        // Función auxiliar para leer variables CSS (necesario dentro del JS)
+        const getHslValue = (prop) => parseFloat(getComputedStyle(document.documentElement).getPropertyValue(prop));
+
+        // Ajustar el tamaño de los canvas y re-inicializar
+        function resizeCanvas() {
+            backgroundCanvas.width = window.innerWidth;
+            backgroundCanvas.height = window.innerHeight;
+            heartCanvas.width = window.innerWidth;
+            heartCanvas.height = window.innerHeight;
+            scaleFactor = Math.min(heartCanvas.width, heartCanvas.height) / 1080;
+            mouse.radius = config.mouse.radius * scaleFactor;
+            init(); // Re-inicializar partículas
+        }
+        
+        // --- LÓGICA DE ACTIVACIÓN Y EVENT LISTENERS ---
+        
+        function activateExperience() {
+            if (!musicStarted) {
+                musicStarted = true;
+                // Intenta reproducir la música
+                audio.play().catch(e => {
+                    console.log("No se pudo iniciar el audio automáticamente. Se requiere interacción del usuario.");
+                });
+            }
+        }
+        
+        window.addEventListener('mousemove', (event) => {
+            mouse.x = event.x;
+            mouse.y = event.y;
+        });
+        
+        window.addEventListener('touchmove', (event) => {
+            event.preventDefault();
+            const touch = event.touches[0];
+            mouse.x = touch.clientX;
+            mouse.y = touch.clientY;
+        }, { passive: false });
+        
+        window.addEventListener('resize', () => {
+            resizeCanvas();
+        });
+
+        // --- MANEJO DE SCENES Y BOTÓN ---
+        advanceButton.addEventListener('click', () => {
+            activateExperience(); // Asegurarse de que la música empiece con el click
+            
+            // Oculta la escena del corazón
+            sceneOne.style.opacity = '0';
+            
+            // Muestra la carta
+            sceneTwo.style.visibility = 'visible';
+            setTimeout(() => {
+                sceneTwo.style.opacity = '1';
+            }, 100);
+        });
+        
+        // Pausar el audio si la pestaña pierde el foco
+        document.addEventListener('visibilitychange', () => {
+            if (audio.currentTime > 0) {
+                if (document.hidden) {
+                    audio.pause();
+                } else {
+                    audio.play().catch(e => console.log("No se pudo reanudar el audio."));
+                }
+            }
+        });
+
+        // --- LÓGICA DEL CANVAS ---
+
+        // Fondo degradado en movimiento
+        function drawBackground() {
+            bgCtx.clearRect(0, 0, backgroundCanvas.width, backgroundCanvas.height);
+            const time = Date.now();
+            const waveTime = time * config.background.waveSpeed;
+            const secondaryWaveTime = time * config.background.secondaryWaveSpeed;
+            
+            for (let x = 0; x < backgroundCanvas.width; x += 10) { 
+                for (let y = 0; y < backgroundCanvas.height; y += 10) {
+                    const dx = (x - backgroundCanvas.width / 2) / backgroundCanvas.width;
+                    const dy = (y - backgroundCanvas.height / 2) / backgroundCanvas.height;
+                    const distance = Math.sqrt(dx * dx + dy * dy);
+                    
+                    const wave = Math.sin(distance * 10 + waveTime) * config.background.waveAmplitude;
+                    const secondaryWave = Math.cos(distance * 8 + secondaryWaveTime) * config.background.secondaryWaveAmplitude;
+                    const red = Math.min(255 * config.background.redIntensity * (distance + wave + secondaryWave), 255);
+                    
+                    bgCtx.fillStyle = `rgba(${red}, 0, 0, ${1 - distance * 0.8})`;
+                    bgCtx.fillRect(x, y, 10, 10);
+                }
+            }
+        }
+        
+        // Clase Partícula
+        class Particle {
+            constructor(x, y, isTextParticle = false) {
+                this.x = x;
+                this.y = y;
+                const cfg = isTextParticle ? config.text : config.heart;
+                this.size = isTextParticle ? 
+                    (Math.random() * cfg.particleSizeRange + cfg.particleSizeMin) * scaleFactor : 
+                    (Math.random() * cfg.particleSizeRange + cfg.particleSizeMin) * scaleFactor;
+                this.baseX = x;
+                this.baseY = y;
+                this.density = (Math.random() * cfg.densityRange) + cfg.densityMin;
+                this.isTextParticle = isTextParticle;
+                
+                // Conversión de HSL para los colores definidos en CSS
+                this.color = isTextParticle ? 
+                    `hsl(${Math.random() * getHslValue('--text-particle-color-hue-range') + getHslValue('--text-particle-color-hue-min')}, 100%, ${getHslValue('--text-particle-color-lightness')}%)` :
+                    `hsl(${Math.random() * getHslValue('--heart-particle-color-hue-range') + getHslValue('--heart-particle-color-hue-min')}, 100%, ${getHslValue('--heart-particle-color-lightness')}%)`;
+                
+                this.trembleOffset = Math.random() * Math.PI * 2;
+                this.trembleSpeed = Math.random() * 0.1 + 0.06;
+                this.trembleAmplitude = cfg.trembleAmplitude * scaleFactor;
+                
+                this.orbitOffset = Math.random() * Math.PI * 2;
+                this.orbitSpeed = Math.random() * cfg.orbitSpeedRange + cfg.orbitSpeedMin;
+                this.orbitRadius = cfg.orbitRadius * scaleFactor;
+            }
+            
+            draw() {
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+                ctx.fillStyle = this.color;
+                ctx.fill();
+            }
+            
+            update() {
+                const time = Date.now() * 0.001;
+                
+                const trembleX = Math.sin(time * this.trembleSpeed + this.trembleOffset) * this.trembleAmplitude;
+                const trembleY = Math.cos(time * this.trembleSpeed + this.trembleOffset * 1.5) * this.trembleAmplitude;
+                
+                const orbitX = Math.sin(time * this.orbitSpeed + this.orbitOffset) * this.orbitRadius;
+                const orbitY = Math.cos(time * this.orbitSpeed + this.orbitOffset * 1.2) * this.orbitRadius;
+                
+                let dx = mouse.x - this.x;
+                let dy = mouse.y - this.y;
+                const distance = Math.hypot(dx, dy);
+                let forceDirectionX = distance > 0 ? dx / distance : 0;
+                let forceDirectionY = distance > 0 ? dy / distance : 0;
+                
+                const maxDistance = mouse.radius;
+                let force = (maxDistance - distance) / maxDistance;
+                
+                if (force < 0) force = 0;
+                
+                const targetX = this.baseX + trembleX + orbitX;
+                const targetY = this.baseY + trembleY + orbitY;
+                const directionX = (targetX - this.x) / (this.isTextParticle ? 6 : 8);
+                const directionY = (targetY - this.y) / (this.isTextParticle ? 6 : 8);
+                
+                if (distance < mouse.radius) {
+                    this.x -= forceDirectionX * force * this.density * 2;
+                    this.y -= forceDirectionY * force * this.density * 2;
+                } else {
+                    this.x += directionX;
+                    this.y += directionY;
+                }
+                
+                this.draw();
+            }
+        }
+        
+        // Crear partículas de texto
+        function createTextParticles() {
+            const centerX = heartCanvas.width / 2;
+            const centerY = heartCanvas.height / 2;
+            const text = "Te amo ❤️";
+            const fontSize = Math.min(heartCanvas.width, heartCanvas.height) * (isMobile ? config.text.fontSizeMobile : config.text.fontSizeDesktop);
+            
+            ctx.font = `bold ${fontSize}px Arial`;
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            
+            const textCanvas = document.createElement('canvas');
+            const textCtx = textCanvas.getContext('2d');
+            textCanvas.width = heartCanvas.width;
+            textCanvas.height = heartCanvas.height;
+            
+            textCtx.font = ctx.font;
+            textCtx.textAlign = 'center';
+            textCtx.textBaseline = 'middle';
+            textCtx.fillStyle = 'white';
+            textCtx.fillText(text, centerX, centerY);
+            
+            const textWidth = textCtx.measureText(text).width;
+            const textHeight = fontSize * 1.2;
+            const startX = centerX - textWidth / 2;
+            const startY = centerY - textHeight / 2;
+            
+            const pixelData = textCtx.getImageData(0, 0, heartCanvas.width, heartCanvas.height).data;
+            const step = isMobile ? config.text.pixelStepMobile : config.text.pixelStepDesktop;
+            
+            for (let y = startY; y < startY + textHeight; y += step) {
+                for (let x = startX; x < startX + textWidth; x += step) {
+                    const pixelIndex = (Math.floor(y) * heartCanvas.width + Math.floor(x)) * 4;
+                    if (pixelData[pixelIndex + 3] > 128) {
+                        particles.push(new Particle(x, y, true));
+                    }
+                }
+            }
+        }
+        
+        // Inicializar partículas del corazón
+        function init() {
+            particles.length = 0;
+            
+            const centerX = heartCanvas.width / 2;
+            const centerY = heartCanvas.height / 2;
+            const scale = Math.min(heartCanvas.width, heartCanvas.height) * (isMobile ? config.heart.scaleFactor : config.heart.scaleFactorDesktop);
+            
+            for (let i = 0; i < config.heart.particleCount; i++) {
+                const t = Math.random() * Math.PI * 2;
+                const x = 16 * Math.pow(Math.sin(t), 3);
+                const y = -(13 * Math.cos(t) - 5 * Math.cos(2*t) - 2 * Math.cos(3*t) - Math.cos(4*t));
+                
+                particles.push(new Particle(
+                    centerX + x * scale / 16,
+                    centerY + y * scale / 16,
+                    false
+                ));
+            }
+            
+            createTextParticles();
+        }
+        
+        // Animación optimizada
+        function animate() {
+            drawBackground();
+            ctx.clearRect(0, 0, heartCanvas.width, heartCanvas.height);
+            particles.forEach(particle => particle.update());
+            requestAnimationFrame(animate);
+        }
+        
+        // Iniciar
+        resizeCanvas();
+        animate();
+    </script>
+</body>
+</html>
